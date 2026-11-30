@@ -1,16 +1,16 @@
 const PORTRAIT_DATA = {
   imageSrc: "./portrait.jpg",
 
-  // Natural skin tones aur clean details ke liye
-  asciiChars: " .,:;+*?%S#@",
+  // Bina kisi dot/gap ke uniform characters taaki face 100% clear dikhe
+  asciiChars: "+*#%@",
 
-  // 3px size: isse characters bhi dikhenge aur face bhi bilkul saaf rahega
+  // 3px grid size: HD clarity aur smooth face ke liye
   cellSize: 3,
 
-  // Exact original photo ke colors (1.0 = zero dhabbe, bilkul natural face)
+  // Exact original photo ki clarity
   colorBoost: 1.0,
   contrast: 1.0,
 
-  revealSpeed: 0.022,
-  shimmerIntensity: 0.08
+  revealSpeed: 0.024,
+  shimmerIntensity: 0.15
 };
