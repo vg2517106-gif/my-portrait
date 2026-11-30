@@ -1,19 +1,17 @@
 const PORTRAIT_DATA = {
   imageSrc: "./portrait.jpg",
 
-  // Clear face details ke liye dense characters
+  // Clear face aur details ke liye dense characters
   asciiChars: " .,:;+*?%S#@",
 
-  // Chhota size taaki aankhein, naak aur chehra bilkul saaf dikhe
+  // 4px size taaki colours chamakdar dikhein aur chehra bhi saaf rahe
   cellSize: 4,
 
-  // Face sharpness aur contrast
-  contrast: 1.75,
-  brightness: 15,
+  // Original colours ko thoda bright aur vibrant dikhane ke liye
+  colorBoost: 1.18,
+  contrast: 1.15,
 
-  // Shirt aur background ko black rakhne ki setting
-  blackShirtMode: true,
-
-  revealSpeed: 0.02,
-  shimmerIntensity: 0.14
+  // Wave animation aur touch ripple speed
+  revealSpeed: 0.022,
+  shimmerIntensity: 0.12
 };
