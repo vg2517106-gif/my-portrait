@@ -23,6 +23,7 @@ function initParticles() {
   offCanvas.width = cols;
   offCanvas.height = rows;
   const offCtx = offCanvas.getContext("2d");
+  offCtx.imageSmoothingEnabled = true;
 
   const imgAspect = img.width / img.height;
   const canvasAspect = cols / rows;
@@ -56,13 +57,13 @@ function initParticles() {
       const b = imageData[idx + 2];
 
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      if (lum < 0.03) continue;
+      if (lum < 0.04) continue;
 
-      const charIndex = Math.max(1, Math.floor(lum * (chars.length - 1)));
+      const charIndex = Math.floor(lum * (chars.length - 1));
 
       const dx = (x - cols / 2) / cols;
       const dy = (y - rows * 0.35) / rows;
-      const dist = Math.sqrt(dx * dx + dy * dy) + Math.random() * 0.07;
+      const dist = Math.sqrt(dx * dx + dy * dy) + Math.random() * 0.06;
 
       particles.push({
         baseX: x * cell + cell / 2,
@@ -91,7 +92,7 @@ function animate() {
   if (revealProgress < 1.5) {
     revealProgress += PORTRAIT_DATA.revealSpeed;
   }
-  time += 0.04;
+  time += 0.045;
 
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i];
@@ -101,7 +102,7 @@ function animate() {
 
     const wave = Math.sin(time + p.phase + p.baseY * 0.03);
     const shift = Math.round(wave * PORTRAIT_DATA.shimmerIntensity * 2);
-    const cIdx = Math.max(1, Math.min(chars.length - 1, p.baseCharIdx + shift));
+    const cIdx = Math.max(0, Math.min(chars.length - 1, p.baseCharIdx + shift));
     const ch = chars[cIdx];
 
     let offsetX = 0;
