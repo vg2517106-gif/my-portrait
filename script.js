@@ -11,10 +11,6 @@ const img = new Image();
 img.crossOrigin = "Anonymous";
 img.src = PORTRAIT_DATA.imageSrc;
 
-function clamp(val) {
-  return Math.max(0, Math.min(255, Math.round(val)));
-}
-
 function initParticles() {
   width = canvas.width = window.innerWidth;
   height = canvas.height = window.innerHeight;
@@ -55,23 +51,18 @@ function initParticles() {
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       const idx = (y * cols + x) * 4;
-      let r = imageData[idx];
-      let g = imageData[idx + 1];
-      let b = imageData[idx + 2];
-
-      // Original photo ke colours ko contrast aur brightness ke saath preserve karna
-      r = clamp(((r - 128) * PORTRAIT_DATA.contrast + 128) * PORTRAIT_DATA.colorBoost);
-      g = clamp(((g - 128) * PORTRAIT_DATA.contrast + 128) * PORTRAIT_DATA.colorBoost);
-      b = clamp(((b - 128) * PORTRAIT_DATA.contrast + 128) * PORTRAIT_DATA.colorBoost);
+      const r = imageData[idx];
+      const g = imageData[idx + 1];
+      const b = imageData[idx + 2];
 
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      if (lum < 0.04) continue; // Sirf bilkul kaale aasman ke hisse skip karein
+      if (lum < 0.03) continue;
 
       const charIndex = Math.max(1, Math.floor(lum * (chars.length - 1)));
 
       const dx = (x - cols / 2) / cols;
       const dy = (y - rows * 0.35) / rows;
-      const dist = Math.sqrt(dx * dx + dy * dy) + Math.random() * 0.08;
+      const dist = Math.sqrt(dx * dx + dy * dy) + Math.random() * 0.07;
 
       particles.push({
         baseX: x * cell + cell / 2,
@@ -79,7 +70,6 @@ function initParticles() {
         r: r,
         g: g,
         b: b,
-        brightness: lum,
         baseCharIdx: charIndex,
         delay: dist,
         phase: Math.random() * Math.PI * 2
@@ -89,7 +79,7 @@ function initParticles() {
 }
 
 function animate() {
-  ctx.fillStyle = "rgba(0, 0, 0, 0.9)";
+  ctx.fillStyle = "#000000";
   ctx.fillRect(0, 0, width, height);
 
   const cell = PORTRAIT_DATA.cellSize;
@@ -120,16 +110,15 @@ function animate() {
       const dx = p.baseX - pointer.x;
       const dy = p.baseY - pointer.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      const radius = 100;
+      const radius = 95;
       if (dist < radius && dist > 0) {
-        const force = (1 - dist / radius) * 12;
+        const force = (1 - dist / radius) * 11;
         offsetX = (dx / dist) * force;
         offsetY = (dy / dist) * force;
       }
     }
 
-    const alpha = Math.min(1, (0.35 + p.brightness * 0.75) * appear);
-    ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha})`;
+    ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${appear})`;
     ctx.fillText(ch, p.baseX + offsetX, p.baseY + offsetY);
   }
 
