@@ -11,6 +11,10 @@ const img = new Image();
 img.crossOrigin = "Anonymous";
 img.src = PORTRAIT_DATA.imageSrc;
 
+function clamp(val) {
+  return Math.max(0, Math.min(255, Math.round(val)));
+}
+
 function initParticles() {
   width = canvas.width = window.innerWidth;
   height = canvas.height = window.innerHeight;
@@ -37,7 +41,7 @@ function initParticles() {
     drawW = cols;
     drawH = cols / imgAspect;
     offsetX = 0;
-    offsetY = (rows - drawH) / 2.6;
+    offsetY = (rows - drawH) / 2;
   }
 
   offCtx.fillStyle = "#000";
@@ -51,47 +55,31 @@ function initParticles() {
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       const idx = (y * cols + x) * 4;
-      const r = imageData[idx];
-      const g = imageData[idx + 1];
-      const b = imageData[idx + 2];
+      let r = imageData[idx];
+      let g = imageData[idx + 1];
+      let b = imageData[idx + 2];
 
-      let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      // Original photo ke colours ko contrast aur brightness ke saath preserve karna
+      r = clamp(((r - 128) * PORTRAIT_DATA.contrast + 128) * PORTRAIT_DATA.colorBoost);
+      g = clamp(((g - 128) * PORTRAIT_DATA.contrast + 128) * PORTRAIT_DATA.colorBoost);
+      b = clamp(((b - 128) * PORTRAIT_DATA.contrast + 128) * PORTRAIT_DATA.colorBoost);
 
-      if (PORTRAIT_DATA.blackShirtMode) {
-        // Skin tone (face) aur khaki shirt ke color mein farq pehchanna
-        const warmth = r - g;
-        const blueDiff = r - b;
-        const isSkin = warmth > 18 && blueDiff > 30 && r > 75;
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      if (lum < 0.04) continue; // Sirf bilkul kaale aasman ke hisse skip karein
 
-        // Upper-center face area check
-        const nx = x / cols;
-        const ny = y / rows;
-        const inFaceZone = nx > 0.25 && nx < 0.75 && ny > 0.08 && ny < 0.52;
-
-        if (!isSkin || !inFaceZone) {
-          // Shirt aur background ko black kar dein
-          lum = 0;
-        }
-      }
-
-      if (lum <= 0) continue;
-
-      lum = (lum - 128) * PORTRAIT_DATA.contrast + 128 + PORTRAIT_DATA.brightness;
-      lum = Math.max(0, Math.min(255, lum));
-
-      const normalized = lum / 255;
-      if (normalized < 0.1) continue;
-
-      const charIndex = Math.floor(normalized * (chars.length - 1));
+      const charIndex = Math.max(1, Math.floor(lum * (chars.length - 1)));
 
       const dx = (x - cols / 2) / cols;
-      const dy = (y - rows * 0.3) / rows;
-      const dist = Math.sqrt(dx * dx + dy * dy) + Math.random() * 0.1;
+      const dy = (y - rows * 0.35) / rows;
+      const dist = Math.sqrt(dx * dx + dy * dy) + Math.random() * 0.08;
 
       particles.push({
         baseX: x * cell + cell / 2,
         baseY: y * cell + cell / 2,
-        brightness: normalized,
+        r: r,
+        g: g,
+        b: b,
+        brightness: lum,
         baseCharIdx: charIndex,
         delay: dist,
         phase: Math.random() * Math.PI * 2
@@ -113,7 +101,7 @@ function animate() {
   if (revealProgress < 1.5) {
     revealProgress += PORTRAIT_DATA.revealSpeed;
   }
-  time += 0.05;
+  time += 0.04;
 
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i];
@@ -140,9 +128,8 @@ function animate() {
       }
     }
 
-    const alpha = Math.min(1, (0.3 + p.brightness * 0.85) * appear);
-    const shade = Math.floor(175 + p.brightness * 80);
-    ctx.fillStyle = `rgba(${shade}, ${shade}, ${shade}, ${alpha})`;
+    const alpha = Math.min(1, (0.35 + p.brightness * 0.75) * appear);
+    ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha})`;
     ctx.fillText(ch, p.baseX + offsetX, p.baseY + offsetY);
   }
 
