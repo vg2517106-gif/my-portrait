@@ -1,17 +1,16 @@
 const PORTRAIT_DATA = {
   imageSrc: "./portrait.jpg",
 
-  // Smooth aur sharp facial details ke liye
+  // Natural skin tones aur clean details ke liye
   asciiChars: " .,:;+*?%S#@",
 
-  // 4 ki jagah 2 karne se face 4 guna zyada clear aur HD dikhega
-  cellSize: 2,
+  // 3px size: isse characters bhi dikhenge aur face bhi bilkul saaf rahega
+  cellSize: 3,
 
-  // Chehre par extra white chamak kam karke features sharp dikhane ke liye
-  colorBoost: 1.04,
-  contrast: 1.22,
+  // Exact original photo ke colors (1.0 = zero dhabbe, bilkul natural face)
+  colorBoost: 1.0,
+  contrast: 1.0,
 
-  // Wave animation aur touch ripple speed
   revealSpeed: 0.022,
-  shimmerIntensity: 0.1
+  shimmerIntensity: 0.08
 };
