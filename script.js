@@ -19,7 +19,6 @@ function initParticles() {
   cols = Math.floor(width / cell);
   rows = Math.floor(height / cell);
 
-  // Offscreen canvas par photo ko center-crop aur sample karein
   const offCanvas = document.createElement("canvas");
   offCanvas.width = cols;
   offCanvas.height = rows;
@@ -38,7 +37,7 @@ function initParticles() {
     drawW = cols;
     drawH = cols / imgAspect;
     offsetX = 0;
-    offsetY = (rows - drawH) / 2.6; // Face ko upper-center mein focus rakhne ke liye
+    offsetY = (rows - drawH) / 2.6;
   }
 
   offCtx.fillStyle = "#000";
@@ -56,20 +55,38 @@ function initParticles() {
       const g = imageData[idx + 1];
       const b = imageData[idx + 2];
 
-      // Grayscale + Contrast adjustment
       let lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+      if (PORTRAIT_DATA.blackShirtMode) {
+        // Skin tone (face) aur khaki shirt ke color mein farq pehchanna
+        const warmth = r - g;
+        const blueDiff = r - b;
+        const isSkin = warmth > 18 && blueDiff > 30 && r > 75;
+
+        // Upper-center face area check
+        const nx = x / cols;
+        const ny = y / rows;
+        const inFaceZone = nx > 0.25 && nx < 0.75 && ny > 0.08 && ny < 0.52;
+
+        if (!isSkin || !inFaceZone) {
+          // Shirt aur background ko black kar dein
+          lum = 0;
+        }
+      }
+
+      if (lum <= 0) continue;
+
       lum = (lum - 128) * PORTRAIT_DATA.contrast + 128 + PORTRAIT_DATA.brightness;
       lum = Math.max(0, Math.min(255, lum));
 
       const normalized = lum / 255;
-      if (normalized < 0.08) continue; // Pure dark background skip karein
+      if (normalized < 0.1) continue;
 
       const charIndex = Math.floor(normalized * (chars.length - 1));
 
-      // Top-center se outward wave reveal order
       const dx = (x - cols / 2) / cols;
-      const dy = (y - rows * 0.35) / rows;
-      const dist = Math.sqrt(dx * dx + dy * dy) + (Math.random() * 0.12);
+      const dy = (y - rows * 0.3) / rows;
+      const dist = Math.sqrt(dx * dx + dy * dy) + Math.random() * 0.1;
 
       particles.push({
         baseX: x * cell + cell / 2,
@@ -84,7 +101,7 @@ function initParticles() {
 }
 
 function animate() {
-  ctx.fillStyle = "rgba(0, 0, 0, 0.88)";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.9)";
   ctx.fillRect(0, 0, width, height);
 
   const cell = PORTRAIT_DATA.cellSize;
@@ -104,29 +121,27 @@ function animate() {
 
     const appear = Math.min(1, (revealProgress - p.delay) * 4);
 
-    // Subtle living shimmer effect
     const wave = Math.sin(time + p.phase + p.baseY * 0.03);
-    const shift = Math.round(wave * PORTRAIT_DATA.shimmerIntensity * 3);
+    const shift = Math.round(wave * PORTRAIT_DATA.shimmerIntensity * 2);
     const cIdx = Math.max(1, Math.min(chars.length - 1, p.baseCharIdx + shift));
     const ch = chars[cIdx];
 
-    // Cursor / Touch interaction
     let offsetX = 0;
     let offsetY = 0;
     if (pointer.active) {
       const dx = p.baseX - pointer.x;
       const dy = p.baseY - pointer.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      const radius = 110;
+      const radius = 100;
       if (dist < radius && dist > 0) {
-        const force = (1 - dist / radius) * 14;
+        const force = (1 - dist / radius) * 12;
         offsetX = (dx / dist) * force;
         offsetY = (dy / dist) * force;
       }
     }
 
-    const alpha = Math.min(1, (0.25 + p.brightness * 0.85) * appear);
-    const shade = Math.floor(170 + p.brightness * 85);
+    const alpha = Math.min(1, (0.3 + p.brightness * 0.85) * appear);
+    const shade = Math.floor(175 + p.brightness * 80);
     ctx.fillStyle = `rgba(${shade}, ${shade}, ${shade}, ${alpha})`;
     ctx.fillText(ch, p.baseX + offsetX, p.baseY + offsetY);
   }
@@ -164,4 +179,3 @@ window.addEventListener("touchmove", (e) => {
 window.addEventListener("touchend", () => {
   pointer.active = false;
 });
-
